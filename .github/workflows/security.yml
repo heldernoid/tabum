@@ -1,0 +1,40 @@
+# Security scan: known vulnerabilities in tabUM's resolved dependencies.
+# Runs on every push and pull request, daily (new advisories appear without code changes), and on demand.
+# Actions are pinned by full commit SHA (the tag is in the comment); update them deliberately.
+name: security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: pip-audit + OSV
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # uv.lock is not committed, so resolve the newest versions allowed by pyproject.toml:
+      # what a user gets from `pip install git+https://github.com/heldernoid/tabum` today.
+      - name: Resolve dependencies
+        run: uv lock
+
+      - name: Export the resolved, hashed requirements
+        run: uv export --locked --all-groups --no-emit-project --format requirements-txt -o requirements-audit.txt
+
+      - name: pip-audit (PyPI advisory database)
+        run: uvx pip-audit -r requirements-audit.txt --disable-pip --require-hashes --strict --progress-spinner off
+
+      - name: OSV-Scanner (OSV database, includes malware advisories)
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=uv.lock

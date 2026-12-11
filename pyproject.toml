@@ -8,15 +8,17 @@ authors = [
     { name = "Hélder Monteiro" }
 ]
 requires-python = ">=3.13"
+# Minimum versions rather than exact pins, so projects that depend on tabUM can resolve
+# security fixes. torch >= 2.13.0 fixes GHSA-rrmf-rvhw-rf47 (CVE-2025-3000) in torch.jit.script.
 dependencies = [
-    "huggingface-hub==1.22.0",
-    "matplotlib==3.11.0",
-    "numpy==2.4.6",
-    "pandas==3.0.3",
-    "safetensors==0.8.0",
-    "scikit-learn==1.9.0",
-    "scipy==1.17.1",
-    "torch==2.12.1",
+    "huggingface-hub>=1.22.0",
+    "matplotlib>=3.11.0",
+    "numpy>=2.4.6",
+    "pandas>=3.0.3",
+    "safetensors>=0.8.0",
+    "scikit-learn>=1.9.0",
+    "scipy>=1.17.1",
+    "torch>=2.13.0",
 ]
 
 [build-system]
@@ -29,7 +31,7 @@ dev = [
 ]
 notebook = [
     "ipykernel==7.3.0",
-    "jupyterlab==4.6.0",
+    "jupyterlab>=4.6.4",  # 4.6.0 has 12 known advisories (PYSEC-2026-3671 and others)
 ]
 validation = [
     "matplotlib==3.11.0",
